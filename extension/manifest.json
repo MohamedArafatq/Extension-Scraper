@@ -1,0 +1,22 @@
+{
+
+  "manifest_version": 3,
+
+  "name": "Smart Data Enterprise",
+
+  "version": "8.2",
+
+  "description": "Premium Enterprise E-Commerce Data Extractor Tool",
+
+  "action": {
+
+    "default_popup": "popup.html"
+
+  },
+
+  "permissions": ["storage", "downloads", "nativeMessaging"],
+
+  "host_permissions": ["http://localhost:5000/*"]
+
+}
+

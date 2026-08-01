@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Data Enterprise</title>
+  <style>
+    body { width: 380px; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; margin: 0; padding: 20px; background-color: #f4f6f9; }
+    .container { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px rgba(27, 54, 93, 0.1); text-align: center; }
+    .logo-area { font-size: 28px; margin-bottom: 8px; }
+    h2 { font-size: 20px; color: #1b365d; margin: 0 0 8px 0; font-weight: 700; }
+    p { font-size: 13px; color: #6c757d; margin: 0 0 20px 0; line-height: 1.5; }
+
+    .input-group { margin-bottom: 15px; text-align: left; }
+    .input-group label { display: block; font-size: 12px; font-weight: 600; color: #1b365d; margin-bottom: 6px; }
+    .input-luxury { width: 100%; padding: 12px; font-size: 14px; border: 2px solid #e2e8f0; border-radius: 10px; box-sizing: border-box; outline: none; transition: border-color 0.3s; font-weight: 600; color: #1b365d; background: white; }
+    .input-luxury:focus { border-color: #1b365d; }
+
+    .currency-group { display: flex; gap: 10px; margin-bottom: 15px; }
+    .currency-radio { display: none; }
+    .currency-label { flex: 1; padding: 10px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 13px; font-weight: bold; color: #4a5568; cursor: pointer; transition: all 0.2s; background: white; text-align: center; }
+    .currency-radio:checked + .currency-label { border-color: #1b365d; background-color: #e8f0fe; color: #1b365d; }
+
+    .status-card { display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; padding: 14px; background: #e8f5e9; color: #2e7d32; border-radius: 10px; margin-bottom: 15px; border: 1px solid #c8e6c9; }
+    .status-card.waiting { background: #fff3e0; color: #ef6c00; border-color: #ffe0b2; }
+    .status-card.offline { background: #ffebee; color: #c62828; border-color: #ffcdd2; }
+
+    .buffer-badge {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+      color: #1e3a8a;
+      border: 1px solid #93c5fd;
+      animation: pulse-badge 1.6s ease-in-out infinite;
+    }
+
+    .buffer-badge.paused {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      color: #92400e;
+      border-color: #fcd34d;
+      animation: none;
+    }
+
+    @keyframes pulse-badge {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(0.99); }
+    }
+
+    .progress-container { width: 100%; background-color: #e2e8f0; border-radius: 10px; margin-bottom: 20px; display: none; overflow: hidden; }
+    .progress-bar { width: 0%; height: 8px; background: linear-gradient(90deg, #1b365d, #2e7d32); transition: width 0.1s ease; }
+
+    .btn-luxury { width: 100%; background: linear-gradient(135deg, #1b365d 0%, #11223b 100%); color: white; border: none; padding: 14px; font-size: 15px; font-weight: bold; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 12px rgba(27, 54, 93, 0.3); transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; }
+    .btn-luxury:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(27, 54, 93, 0.4); background: linear-gradient(135deg, #11223b 0%, #0a1526 100%); }
+    .btn-luxury:disabled { background: #ced4da; color: #6c757d; box-shadow: none; cursor: not-allowed; transform: none; }
+
+    .btn-boot { width: 100%; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; border: none; padding: 13px; font-size: 14px; font-weight: bold; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35); transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; }
+    .btn-boot:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(217, 119, 6, 0.45); }
+    .btn-boot:disabled { background: #fde68a; color: #92400e; box-shadow: none; cursor: wait; transform: none; }
+    .btn-boot.online { background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35); }
+
+    .control-actions { display: flex; gap: 10px; justify-content: space-between; }
+    .btn-secondary { flex: 1; background: #e2e8f0; color: #4a5568; border: none; padding: 10px; font-size: 12px; font-weight: 600; border-radius: 8px; cursor: pointer; transition: background 0.2s; }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .footer { font-size: 11px; color: #adb5bd; margin-top: 20px; }
+
+    #subCatalogGroup { display: none; }
+    #subCatalogGroup.visible { display: block; }
+
+    .sub-catalog-panel {
+      max-height: 180px;
+      overflow-y: auto;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+
+    .sub-catalog-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      transition: background 0.15s;
+    }
+
+    .sub-catalog-item:hover { background: #e8f0fe; }
+    .sub-catalog-item input { accent-color: #1b365d; width: 16px; height: 16px; cursor: pointer; }
+    .sub-catalog-item.selected { background: #dbeafe; color: #1b365d; }
+
+    .sub-catalog-hint {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    body.deep-scan-active #productLimitGroup { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo-area">📊</div>
+    <h2>Smart Data Enterprise</h2>
+    <p>Automated bulk data extraction tool for corporate and financial competitor analysis.</p>
+
+    <button id="btnBootServer" class="btn-boot" title="Verify or boot the Central Core Engine on port 5000">
+      ⚡ Boot Central Core Engine
+    </button>
+
+    <div class="input-group">
+      <label for="siteSelector">Select Target Platform Site:</label>
+      <select id="siteSelector" class="input-luxury">
+        <option value="homzmart">Homzmart (homzmart)</option>
+        <option value="kemitt">Kemitt (kemitt)</option>
+        <option value="chichomz">Chichomz (shopify)</option>
+        <option value="vitrine">Vitrine (shopify)</option>
+        <option value="raneen">Raneen (magento)</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label for="dataTypeSelector">Target Data Matrix Scope:</label>
+      <select id="dataTypeSelector" class="input-luxury">
+        <option value="products">E-Commerce Products & Market Prices 🛍️</option>
+        <option value="text">Text Content, About Me & Documentation 📝</option>
+        <option value="security">Links Audit, Privacy & Security Routes 🛡️</option>
+      </select>
+    </div>
+
+    <div class="input-group" id="catalogGroup">
+      <label for="catalogSelector">Select Extraction Target (Master Scope):</label>
+      <select id="catalogSelector" class="input-luxury">
+        <option value="all">Extract All Available Website Products 🌐</option>
+        <option value="furniture">Target: Furniture & Home Decor Catalog 🛋️</option>
+        <option value="electronics">Target: Electronics & Digital Catalog ⚡</option>
+        <option value="fashion">Target: Fashion, Clothes & Apparel Catalog 👔</option>
+      </select>
+    </div>
+
+    <div class="input-group" id="subCatalogGroup">
+      <label>Deep Sub-Sector Drilldown (Diagnostic Selection):</label>
+      <div id="subCatalogPanel" class="sub-catalog-panel"></div>
+      <div class="sub-catalog-hint">Select one sub-sector for pinpoint scanning, or keep "Master Deep Scan" to exhaust the entire catalog slot.</div>
+    </div>
+
+    <div class="input-group" id="currencyGroup">
+      <label>Report Currency Output:</label>
+      <div class="currency-group">
+        <input type="radio" id="currUSD" name="reportCurrency" value="USD" class="currency-radio">
+        <label for="currUSD" class="currency-label">US Dollar ($)</label>
+
+        <input type="radio" id="currEGP" name="reportCurrency" value="EGP" class="currency-radio" checked>
+        <label for="currEGP" class="currency-label">Egyptian Pound (EGP)</label>
+      </div>
+    </div>
+
+    <div class="input-group" id="productLimitGroup">
+      <label for="productLimit">Enter Desired Total Rows Quantity:</label>
+      <input type="number" id="productLimit" class="input-luxury" value="25000" min="1" max="500000">
+    </div>
+
+    <div id="status" class="status-card">🟢 Operational Core Ready for Matrix Extraction</div>
+    <div id="bufferBadge" class="buffer-badge">Buffer Count: 0 items</div>
+
+    <div id="progressContainer" class="progress-container">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+
+    <button id="btnDownload" class="btn-luxury">
+      <span>Generate Automated Report</span>
+    </button>
+
+    <div class="control-actions">
+      <button id="btnCopyApi" class="btn-secondary" title="Copy Raw Stream URL">📋 Copy Stream API</button>
+      <button id="btnReset" class="btn-secondary" title="Clear Extension Cache">🔄 Reset Session</button>
+    </div>
+
+    <div class="footer">Secured Corporate Edition v8.0</div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

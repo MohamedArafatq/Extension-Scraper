@@ -1,0 +1,9 @@
+{
+  "name": "com.smartdata.enterprise.boot",
+  "description": "Smart Data Enterprise Central Core boot host",
+  "path": "BOOT_HOST_CMD",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://EXTENSION_ID/"
+  ]
+}
